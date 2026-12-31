@@ -1,0 +1,4 @@
+launched 4000 in 8.5s (473/s, sequential CLI)
+servers listed=4000  median RSS=1.78 MiB
+MemAvailable drop=2579 MiB -> 0.64 MiB/env
+left running: 0

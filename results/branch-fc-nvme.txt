@@ -1,0 +1,3 @@
+firecracker    64 MB  median=4381.9 ms  min=426.6
+firecracker   512 MB  median=4042.9 ms  min=3382.0
+firecracker  2048 MB  median=34258.5 ms  min=22452.0

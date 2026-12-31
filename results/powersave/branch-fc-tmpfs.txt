@@ -1,0 +1,4 @@
+firecracker (snapshot files on tmpfs /dev/shm, REPS=5/5/3)
+   64 MB median=166.6 ms min=160.4
+  512 MB median=268.9 ms min=262.9
+ 2048 MB median=680.4 ms min=675.1

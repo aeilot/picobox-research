@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+forkbench
+# baselines: only the setup script is tracked; binaries, kernel, rootfs are downloaded/generated
+baselines/*
+!baselines/setup.sh
+# large journals (~18 MB each); regenerate with the pip command in README
+results/replay-pip/*.jnl
