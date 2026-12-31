@@ -6,3 +6,8 @@ baselines/*
 !baselines/setup.sh
 # large journals (~18 MB each); regenerate with the pip command in README
 results/replay-pip/*.jnl
+# browser-tasks: downloaded apps, trajectories and task lists; new measurements
+browser-tasks/pilot/dl/
+browser-tasks/pilot/hist/
+browser-tasks/pilot/out/
+browser-tasks/census/data/

@@ -143,6 +143,7 @@ bench/       benchmark scripts (shell, Python, C)
 baselines/   setup.sh; everything else under it is downloaded/generated and git-ignored
 results/     raw CSV/JSON/text outputs, journals, and syscall traces
 results/powersave/  earlier runs with the powersave governor
+browser-tasks/      separate study: browser-agent task survey and replay pilot (has its own README)
 ```
 
 ## Still to do
