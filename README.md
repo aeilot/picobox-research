@@ -144,6 +144,7 @@ baselines/   setup.sh; everything else under it is downloaded/generated and git-
 results/     raw CSV/JSON/text outputs, journals, and syscall traces
 results/powersave/  earlier runs with the powersave governor
 browser-tasks/      separate study: browser-agent task survey and replay pilot (has its own README)
+docs/browser-engine-direction.md  discussion summary, in Chinese: from Picobox to a custom browser engine
 ```
 
 ## Still to do
