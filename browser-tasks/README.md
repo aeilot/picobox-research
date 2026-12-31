@@ -3,17 +3,19 @@
 Goal: extend the PicoVMs workload study (§2.2, 1,081 CLI tasks) to browser agents.
 The survey, in Chinese, is [`survey.md`](survey.md). This file is the hand-off for continuing the pilot on another machine.
 
-## Status (2026-12-30)
+## Status (2026-12-31)
 
-- **Done:** task survey (7,799 tasks from 9 benchmarks, read one by one).
-- **Done:** 36 WebArena-Infinity trajectories sampled; 5 are missing from the dataset (404). Of the 31 fetched, **27 replay and pass the official verifier**.
-- **Not finished:** 1 core vs 2 cores. The run was stopped at 114 of 216 runs. **There is no conclusion yet.**
-- **Not re-tested:** `drive.js` was changed after those runs (see below). Start from `qualify.py`, not from the old `compiled.json`.
+- **Done:** task survey (7,799 tasks from 9 benchmarks, read one by one): [`survey.md`](survey.md).
+- **Done:** full-scale replay: [`replay/`](replay). 1,995 of 2,195 WebArena-Infinity trajectories pass the official verifier, covering 1,026 tasks. On one core, launch takes 1.96 times as long as on two, and the task actions 1.26 times.
+- **Done:** holding write requests before they are sent, on all 1,995 scripts ([`replay/`](replay)) and on hard cases ([`intercept/`](intercept)).
+- **Done, superseded:** the 28-task pilot below. It ran without the apps' fonts. On the AMD laptop (224 of 224 runs valid) launch was 1.90 and actions 1.24 (1.16–1.30): [`results/amd-28/summary.txt`](results/amd-28/summary.txt).
+
+**The rest of this file describes the pilot in `pilot/`.** For new work use `replay/`.
 
 ## Continue on a new machine
 
 Needs Docker with cgroup v2, git, Python 3 and about 1.5 GB of disk. No Python packages, API keys or KVM.
-The images exist for amd64 and arm64; only arm64 has been tried.
+The images exist for amd64 and arm64; both have been tried.
 
 ```sh
 git clone https://github.com/aeilot/picobox-research.git
@@ -60,10 +62,9 @@ Apple Silicon Mac, OrbStack (10 vCPUs, 12 GB). The host was busy with other appl
 
 ## Next
 
-1. Finish 1 vs 2 cores on a quiet machine.
-2. Add syscall counts (`strace -f -c`) to compare with Finding 1.
-3. Run the same scripts on Picobox itself (one vCPU), then record and replay.
-4. Add heavier pages: WARC-Bench archives and recorded live sites.
+1. Add syscall counts (`strace -f -c`) to compare with Finding 1.
+2. Run the same scripts on Picobox itself (one vCPU), then record and replay.
+3. Add heavier pages: WARC-Bench archives and recorded live sites.
 
 ## Files
 
@@ -74,7 +75,9 @@ pilot/pick.py           re-creates the sample (writes hist/ and selected.json)
 pilot/convert.py        browser-use history -> scripts.json (committed, so both steps are optional)
 pilot/drive.js          replay driver and sampler, runs in the browser container
 pilot/{qualify,full,analyze}.py
-results/mac-partial/    raw data from the stopped run; compiled.json there is from the old driver
+replay/                 full-scale replay and write interception (own README)
+intercept/              write interception on WebReplayBench (own README)
+results/                mac-partial (stopped run, old driver), amd-28 (pilot), amd-full (replay/), webreplaybench (intercept/)
 ```
 
 `scripts.json`, `selected.json` and `compiled.json` derive from WebArena-Infinity (MIT, © 2025 web-arena-x). The names and email addresses in them are the benchmark's fictional data.

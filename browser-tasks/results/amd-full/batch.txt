@@ -1,0 +1,21 @@
+model {'gemini': '692/844 (82%)', 'kimi': '580/643 (90%)', 'qwen': '628/708 (89%)'}
+difficulty {'easy': '547/565 (97%)', 'hard': '928/1154 (80%)', 'medium': '425/476 (89%)'}
+app {'elation-clinical-records': '182/223 (82%)', 'elation-patient-communication': '118/129 (91%)', 'elation-prescriptions': '166/175 (95%)', 'figma-slides': '33/43 (77%)', 'figma-text-and-typography': '74/87 (85%)', 'gitlab-plan-and-track': '82/107 (77%)', 'gmail': '65/76 (86%)', 'gmail-accounts-and-contacts': '138/162 (85%)', 'handshake-career-exploration': '220/302 (73%)', 'linear-account-settings': '193/232 (83%)', 'paypal-my-wallet': '309/323 (96%)', 'superhuman-general': '100/109 (92%)', 'xero-invoicing': '220/227 (97%)'}
+trajectories 1900/2195 (87%) | tasks with at least one passing trajectory 998/1086 (92%) of 1124 in the manifest
+failures [(('gemini', 'stopped: unresolved click'), 105), (('qwen', 'ran to the end, wrong final state'), 80), (('kimi', 'ran to the end, wrong final state'), 63), (('gemini', 'ran to the end, wrong final state'), 23), (('gemini', 'stopped: missing missing'), 14), (('gemini', 'stopped: locator.fill: input'), 6), (('gemini', 'stopped: unresolved input'), 3), (('gemini', 'stopped: keyboard.press: keys'), 1)]
+
+tolerant (second chance): 95/295 (32%) pass; skipped actions per passing script: median 1 max 16 | share of the script skipped: median 10% max 64%
+both passes: trajectories 1995/2195 (91%) | tasks 1026/1086 (94%) | {'kimi': 580, 'qwen': 628, 'gemini': 787}
+still failing [(('qwen', 'ran to the end, wrong final state'), 80), (('kimi', 'ran to the end, wrong final state'), 63), (('gemini', 'ran to the end, wrong final state'), 49), (('gemini', 'stopped: locator.fill: input'), 6), (('gemini', 'stopped: keyboard.press: keys'), 1), (('gemini', 'stopped: Timeoutlocator.fill: input'), 1)]
+
+observe: 1995 runs, 1990 ok+verified
+   15412 load GET static no change
+   1990 load PUT /api/state changed
+   125 task GET static no change
+   4003 task PUT /api/state changed
+   981 task PUT /api/state no change
+  writes per task: median 2.0 max 28 zero in 11
+
+hold: 1995 runs, 1993 scripts ran to the end with every write held
+   server state changed while holding: 0 | verifier passes after release: 1991/1993 (100%) | writes held per task: median 2 max 28 | writes issued during release 0
+   stopped early: [('click', 1), ('pclick', 1)]
