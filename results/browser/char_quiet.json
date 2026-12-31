@@ -1,0 +1,206 @@
+[
+ {
+  "url": "https://en.wikipedia.org/wiki/Virtual_machine",
+  "title": "Virtual machine - Wikipedia",
+  "status": 200,
+  "error": null,
+  "load_s": 0.8334157229983248,
+  "requests": 34,
+  "methods": {
+   "GET": 32,
+   "POST": 2
+  },
+  "first_quiet_500ms_s": 0.8329771639982937,
+  "quiet_frac": 0.9583873743002187,
+  "longest_quiet_s": 19.167022836001706,
+  "inflight_at_end": 0,
+  "open_websockets": 0,
+  "first_quiet_ignoring_long_s": 0.8329771639982937,
+  "quiet_frac_ignoring_long": 0.9583873743002187,
+  "unfinished": []
+ },
+ {
+  "url": "https://news.ycombinator.com/",
+  "title": "Hacker News",
+  "status": 200,
+  "error": null,
+  "load_s": 0.7380976120039122,
+  "requests": 6,
+  "methods": {
+   "GET": 6
+  },
+  "first_quiet_500ms_s": 0.7380907890037633,
+  "quiet_frac": 0.963133776000177,
+  "longest_quiet_s": 19.261909210996237,
+  "inflight_at_end": 0,
+  "open_websockets": 0,
+  "first_quiet_ignoring_long_s": 0.7380907890037633,
+  "quiet_frac_ignoring_long": 0.963133776000177,
+  "unfinished": []
+ },
+ {
+  "url": "https://github.com/microsoft/playwright",
+  "title": "GitHub - microsoft/playwright: Playwright is a framework for Web Testing and Automation. It allows testing Chromium, Firefox and WebKit with a single API. \u00b7 GitHub",
+  "status": 200,
+  "error": null,
+  "load_s": 1.2410213190014474,
+  "requests": 140,
+  "methods": {
+   "GET": 137,
+   "POST": 3
+  },
+  "first_quiet_500ms_s": 1.6600941710057668,
+  "quiet_frac": 0.8997359708002477,
+  "longest_quiet_s": 13.319514907998382,
+  "inflight_at_end": 0,
+  "open_websockets": 0,
+  "first_quiet_ignoring_long_s": 1.6600941710057668,
+  "quiet_frac_ignoring_long": 0.8997359708002477,
+  "unfinished": []
+ },
+ {
+  "url": "https://www.bbc.com/news",
+  "title": "BBC News - Breaking news, video and the latest top stories from the U.S. and around the world",
+  "status": 200,
+  "error": null,
+  "load_s": null,
+  "requests": 840,
+  "methods": {
+   "GET": 800,
+   "OPTIONS": 4,
+   "POST": 36
+  },
+  "first_quiet_500ms_s": null,
+  "quiet_frac": 3.20641505823005e-05,
+  "longest_quiet_s": 0.00064128301164601,
+  "inflight_at_end": 6,
+  "open_websockets": 0,
+  "first_quiet_ignoring_long_s": null,
+  "quiet_frac_ignoring_long": 0.017008108500158416,
+  "unfinished": [
+   {
+    "age_s": 17.9,
+    "type": "Fetch",
+    "method": "POST",
+    "url": "https://www.googleadservices.com/ccm/conversion/417091839/?random=1798685391195&cv=11&fst=1798685391195&fmt=8&"
+   },
+   {
+    "age_s": 0.9,
+    "type": "Document",
+    "method": "GET",
+    "url": "https://sync.mathtag.com/sync/img?mt_exid=3&gdpr=0&gdpr_consent=&redir=https%3A%2F%2Fsimage2.pubmatic.com%2FAd"
+   },
+   {
+    "age_s": 0.9,
+    "type": "Document",
+    "method": "GET",
+    "url": "https://s.company-target.com/s/pm?puid=${PUBMATIC_UID}&gdpr=0&gdpr_consent=&us_privacy=&gpp=&gpp_sid="
+   },
+   {
+    "age_s": 0.9,
+    "type": "Document",
+    "method": "GET",
+    "url": "https://cm.adgrx.com/bridge?AG_PID=pubmatic&AG_SETCOOKIE&gdpr=0&gdpr_consent=&us_privacy=&gpp=&gpp_sid="
+   },
+   {
+    "age_s": 0.9,
+    "type": "Document",
+    "method": "GET",
+    "url": "https://sync.iqzonertb.live/psync?t=s&e=415&cb=https%3A%2F%2Fimage2.pubmatic.com%2FAdServer%2FPug%3Fvcode%3Dbz"
+   },
+   {
+    "age_s": 0.8,
+    "type": "Image",
+    "method": "GET",
+    "url": "https://x.bidswitch.net/sync?ssp=ozone&gdpr=0&gdpr_consent=&us_privacy="
+   }
+  ]
+ },
+ {
+  "url": "https://www.cnn.com/",
+  "title": "",
+  "status": 200,
+  "error": null,
+  "load_s": 0.14955067800474353,
+  "requests": 1,
+  "methods": {
+   "GET": 1
+  },
+  "first_quiet_500ms_s": 0.14754156999697443,
+  "quiet_frac": 0.9926568752001913,
+  "longest_quiet_s": 19.852458430003026,
+  "inflight_at_end": 0,
+  "open_websockets": 0,
+  "first_quiet_ignoring_long_s": 0.14754156999697443,
+  "quiet_frac_ignoring_long": 0.9926568752001913,
+  "unfinished": []
+ },
+ {
+  "url": "https://investor.vanguard.com/investment-products/list/etfs",
+  "title": "Vanguard ETFs List | Vanguard",
+  "status": 200,
+  "error": null,
+  "load_s": 5.939831153009436,
+  "requests": 248,
+  "methods": {
+   "GET": 230,
+   "POST": 13,
+   "OPTIONS": 5
+  },
+  "first_quiet_500ms_s": null,
+  "quiet_frac": 2.8607599961105735e-05,
+  "longest_quiet_s": 0.0005721519992221147,
+  "inflight_at_end": 1,
+  "open_websockets": 1,
+  "first_quiet_ignoring_long_s": 7.970575448998716,
+  "quiet_frac_ignoring_long": 0.6035970025004644,
+  "unfinished": [
+   {
+    "age_s": 14.1,
+    "type": "Fetch",
+    "method": "POST",
+    "url": "https://personal1.vanguard.com/ls3-ccc-logger-webservice/api/log"
+   }
+  ]
+ },
+ {
+  "url": "https://www.fidelity.com/",
+  "title": "",
+  "status": null,
+  "error": "net::ERR_HTTP2_PROTOCOL_ERROR",
+  "load_s": 0.4849279670015676,
+  "requests": 1,
+  "methods": {
+   "GET": 1
+  },
+  "first_quiet_500ms_s": 0.4735862689994974,
+  "quiet_frac": 0.9763582926498202,
+  "longest_quiet_s": 19.526413731000503,
+  "inflight_at_end": 0,
+  "open_websockets": 0,
+  "first_quiet_ignoring_long_s": 0.4735862689994974,
+  "quiet_frac_ignoring_long": 0.9763582926498202,
+  "unfinished": []
+ },
+ {
+  "url": "https://www.wunderground.com/history",
+  "title": "Historical Weather | Weather Underground",
+  "status": 200,
+  "error": null,
+  "load_s": 1.3329442009999184,
+  "requests": 134,
+  "methods": {
+   "GET": 121,
+   "OPTIONS": 5,
+   "POST": 8
+  },
+  "first_quiet_500ms_s": 2.31307754899899,
+  "quiet_frac": 0.8707686197987641,
+  "longest_quiet_s": 8.502036826990661,
+  "inflight_at_end": 0,
+  "open_websockets": 0,
+  "first_quiet_ignoring_long_s": 2.31307754899899,
+  "quiet_frac_ignoring_long": 0.8707686197987641,
+  "unfinished": []
+ }
+]
