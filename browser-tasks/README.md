@@ -8,6 +8,7 @@ The survey, in Chinese, is [`survey.md`](survey.md). This file is the hand-off f
 - **Done:** task survey (7,799 tasks from 9 benchmarks, read one by one): [`survey.md`](survey.md).
 - **Done:** full-scale replay: [`replay/`](replay). 1,995 of 2,195 WebArena-Infinity trajectories pass the official verifier, covering 1,026 tasks. On one core, launch takes 1.96 times as long as on two, and the task actions 1.26 times.
 - **Done:** holding write requests before they are sent, on all 1,995 scripts ([`replay/`](replay)) and on hard cases ([`intercept/`](intercept)).
+- **Partly done:** CPU and memory by process, thread and module: [`profile/`](profile), 39 tasks. The run over all 981 tasks is still open.
 - **Done, superseded:** the 28-task pilot below. It ran without the apps' fonts. On the AMD laptop (224 of 224 runs valid) launch was 1.90 and actions 1.24 (1.16–1.30): [`results/amd-28/summary.txt`](results/amd-28/summary.txt).
 
 **The rest of this file describes the pilot in `pilot/`.** For new work use `replay/`.
@@ -76,6 +77,7 @@ pilot/convert.py        browser-use history -> scripts.json (committed, so both 
 pilot/drive.js          replay driver and sampler, runs in the browser container
 pilot/{qualify,full,analyze}.py
 replay/                 full-scale replay and write interception (own README)
+profile/                CPU and memory by process, thread and module (own README)
 intercept/              write interception on WebReplayBench (own README)
 results/                mac-partial (stopped run, old driver), amd-28 (pilot), amd-full (replay/), webreplaybench (intercept/)
 ```

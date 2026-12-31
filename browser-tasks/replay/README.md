@@ -26,7 +26,7 @@ First-pass rate by difficulty: easy 97 %, medium 89 %, hard 80 %. The second cha
 - The actions ratio holds in every app (1.15–1.37), difficulty (1.24–1.28) and model (1.20–1.35), and without the second-chance scripts (1.26).
 - **It understates the compute gap.** The driver waits two animation frames per step (33 ms). That fixed wait is about half of the 2-core action time.
 - **The absolute cost is small:** about 17 ms per step on one core. The original agents took a median of 9.2 s per step.
-- **Memory:** peak 300 MB (266–428). Mean/peak is 0.96 during the actions and 0.81 including launch; it does not drop after 2 s idle.
+- **Memory:** peak 300 MB (266–428), of which the Node test driver is about a third (see [`../profile/`](../profile)). Mean/peak is 0.96 during the actions and 0.81 including launch; it does not drop after 2 s idle, but does after 30 s.
 
 **Holding writes** (all 1,995 passing scripts). 1,993 ran to the end with every write held, the server state never changed meanwhile, and 1,991 passed the verifier after release. 981 of 4,984 `PUT`s (20 %) changed nothing.
 This is an easy case: the apps keep their state in the page, send it with one kind of request (`PUT /api/state`) and never wait for the answer. For hard cases see [`../intercept/`](../intercept).

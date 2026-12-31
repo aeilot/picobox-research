@@ -17,12 +17,16 @@ def tasks(name,f):   # f(run)->Counter of per-step means; averages repeats of a 
             for k,x in c.items(): out[k]+=x/len(v)/len(g)
     return out
 steps=lambda o:sum(l['l'].endswith(':snapshot') and l['l'][0].isdigit() for l in o['marks'])
-def page(o):         # the renderer that did most of the work is the page; the others are pre-started spares
-    c=C.Counter()
-    a,b=o['samples'][0],o['samples'][-1]
-    for x in o['samples']:
-        for p,v in x[3].items():
-            if v[0]=='renderer': c[p]=max(c[p],sum(t[1] for t in v[1].values()) if o['prof']=='cpu' else v[1].get('Pss_Anon',0)+v[1].get('Pss_Shmem',0))
+def page(o):         # the renderer that was active during the task is the page; the others are pre-started spares
+    c=C.Counter(); base={}; on=False
+    for l,_,_,x in o['samples']:
+        for p,v in x.items():
+            if v[0]!='renderer': continue
+            if o['prof']=='cpu': t=sum(q[1] for q in v[1].values()); c[p]=t-base.setdefault(p,t) if on else 0
+            elif o['prof']=='dirty': c[p]+=v[2][0] if on and isinstance(v[2],list) else 0
+            else: c[p]=max(c[p],v[1].get('Pss_Shmem',0)) if on else 0   # raster tiles
+        on=on or l=='launch:rest'
+        if l=='launch:rest': base={p:sum(q[1] for q in v[1].values()) for p,v in x.items() if v[0]=='renderer'} if o['prof']=='cpu' else {}
     return c.most_common(1)[0][0] if c else None
 def cpu(o):          # (phase, process, thread, run|wait) -> ms per step (launch, idle: ms in total)
     out=C.Counter(); prev={}; n=steps(o); pg=page(o)
@@ -116,3 +120,13 @@ if D.get('dirty2'):
         for l,_,_,x in o['samples']:
             if l.startswith('idle'): J[l].append(sum(v[2][0] for v in x.values() if len(v)>2 and isinstance(v[2],list) and v[0]!='node')/256); M[l].append(sum(v[1].get('Pss_Anon',0)+v[1].get('Pss_Shmem',0) for v in x.values() if v[0]!='node')/1024)
     print('browser without Node, idle: MiB written in each interval',{k:round(S.mean(v),1) for k,v in J.items()},'| anon+shmem MiB',{k:round(S.mean(v)) for k,v in M.items()})
+
+print('\n## By app: per step, browser without Node (tasks; CPU ms; page process share of it; MiB written; anon+shmem MiB after the last step)')
+app=lambda o:o['key'].split('__')[1]
+def group(n,f):
+    g=C.defaultdict(lambda:C.defaultdict(list)); [g[app(o)][o['key']].append(f(o)) for o in D.get(n,[])]
+    return {a:(len(v),S.mean(S.mean(x) for x in v.values())) for a,v in g.items()}
+sel=lambda o,q:sum(v for k,v in cpu(o).items() if k[3]=='run' and k[0] in PH and q(k[1]))
+A=group('cpu2',lambda o:sel(o,lambda p:p!='node')); B=group('cpu2',lambda o:sel(o,lambda p:p=='page')); W=group('dirty2',lambda o:sum(v for (r,_),v in dd(o).items() if r!='node'))
+M=group('mem2' if D.get('mem2') else 'dirty2',lambda o:sum(v[1].get('Pss_Anon',0)+v[1].get('Pss_Shmem',0) for v in [s for s in o['samples'] if phase(s[0])=='pause'][-1][3].values() if v[0]!='node')/1024)
+for a in sorted(A,key=lambda a:-A[a][1]): print(f'{a:32s}{A[a][0]:4d}{A[a][1]:8.0f}{B[a][1]/A[a][1]:8.0%}{W[a][1]:8.0f}{M[a][1]:8.0f}')

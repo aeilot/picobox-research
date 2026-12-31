@@ -1,5 +1,6 @@
 #!/bin/bash
-# The 39-task detailed run, then every task. Both resume; invalid files are removed and tried once more.
+# ./all.sh: the 39-task detailed run, then every task. ./all.sh detailed: only the first part.
+# Both resume; invalid files are removed and tried once more.
 cd "$(dirname "$0")"; say(){ echo "== $(date '+%F %T') $*"; }
 purge(){ python3 - "$1" <<'P'
 import sys,glob,gzip,json,os
@@ -14,5 +15,6 @@ P
 while pgrep -u "$USER" -f 'collect.py 39 2' >/dev/null; do sleep 10; done
 purge runs; say detailed; python3 -u collect.py 39 2
 python3 analyze.py runs > out/summary-39.txt 2>&1
+[ "$1" = detailed ] && { say 'STOPPED after the detailed run'; exit; }
 purge runs-all; say all; python3 -u collect.py all; purge runs-all; say 'all, second try'; python3 -u collect.py all
 python3 analyze.py runs-all > out/summary-all.txt 2>&1; say ALL DONE
