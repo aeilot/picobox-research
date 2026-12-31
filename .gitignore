@@ -11,3 +11,9 @@ browser-tasks/pilot/dl/
 browser-tasks/pilot/hist/
 browser-tasks/pilot/out/
 browser-tasks/census/data/
+browser-tasks/replay/hist/
+browser-tasks/replay/scripts/
+browser-tasks/replay/out/
+browser-tasks/intercept/out/
+browser-tasks/replay/apps/
+browser-tasks/replay/sysfonts/

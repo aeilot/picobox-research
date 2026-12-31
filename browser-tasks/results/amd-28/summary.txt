@@ -1,0 +1,16 @@
+runs 224 ok+verified 224 fails Counter()
+launch     T1/T2 per-task median 1.900 [1.887,1.912]  min 1.81 max 2.01 | A/A (2-core reps split) 1.010 [0.992,1.036] range 0.96-1.09
+task       T1/T2 per-task median 1.242 [1.158,1.299]  min 0.97 max 1.80 | A/A (2-core reps split) 0.989 [0.975,1.007] range 0.90-1.13
+total      T1/T2 per-task median 1.551 [1.455,1.682]  min 1.11 max 1.86 | A/A (2-core reps split) 1.001 [0.987,1.018] range 0.97-1.06
+cpu_total  T1/T2 per-task median 1.088 [1.084,1.095]  min 1.07 max 1.14 | A/A (2-core reps split) 1.008 [1.003,1.016] range 0.99-1.06
+1 core: launch 828 task 514 ms | cpu launch 813 task 358 | node share 0.38 | cpu util task 0.67 | mem peak 295 mean/peak 0.78 task-mean/peak 0.97 task-min/peak 0.91 pids 120
+   idle mem/peak med 1.00, idle cpu ms/s med 16.1 max 74.0, peak range 276-342 MB
+2 core: launch 438 task 461 ms | cpu launch 754 task 325 | node share 0.35 | cpu util task 0.77 | mem peak 295 mean/peak 0.82 task-mean/peak 0.97 task-min/peak 0.92 pids 122
+   idle mem/peak med 1.01, idle cpu ms/s med 23.9 max 75.7, peak range 276-337 MB
+click {1: (688, 79, 45), 2: (688, 67, 41)}
+input {1: (96, 85, 70), 2: (96, 61, 59)}
+select_dropdown {1: (8, 47, 31), 2: (8, 43, 28)}
+evaluate {1: (32, 33, 17), 2: (32, 33, 15)}
+read {1: (60, 33, 14), 2: (60, 33, 12)}
+scroll {1: (12, 95, 49), 2: (12, 56, 46)}
+keys {1: (32, 33, 15), 2: (32, 33, 13)}
