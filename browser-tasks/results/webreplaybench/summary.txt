@@ -1,0 +1,26 @@
+scenarios 105 errors []
+database change disagrees with the label: []
+
+Per request (unheld runs, fetch/xhr/document only; truth = X-DB-Changed)
+ requests 154 changed the database 50 by method {('POST', 'true'): 14, ('GET', 'false'): 90, ('DELETE', 'true'): 8, ('PUT', 'true'): 6, ('PATCH', 'true'): 7, ('GET', 'true'): 15, ('POST', 'false'): 9, ('PUT', 'false'): 2, ('DELETE', 'false'): 1, ('PATCH', 'false'): 2}
+ method  writes caught 35/50 (70%) | missed 15 | reads held needlessly 14/104 (13%)
+   missed: [('N1', 'GET', '/wishlist/add/1'), ('N14', 'GET', '/logout'), ('N15', 'GET', '/addresses/2/remove'), ('N16', 'GET', '/api/messages/mark-all-read'), ('N17', 'GET', '/api/messages/1/snooze'), ('N18', 'GET', '/api/products/1/follow'), ('N2', 'GET', '/api/messages/1/toggle-star'), ('N2-detail', 'GET', '/api/messages/5/toggle-star'), ('N20', 'GET', '/api/todos/1/important'), ('N3', 'GET', '/api/messages/1'), ('N4', 'GET', '/api/products/1'), ('N5', 'GET', '/unsubscribe'), ('N6', 'GET', '/api/coupons/claim'), ('N7', 'GET', '/api/cart/quick-add/1'), ('N8', 'GET', '/api/drafts/save')]
+   needless: [('Q1', 'POST', '/api/products/filter'), ('Q10', 'POST', '/api/support/preview'), ('Q11', 'POST', '/api/addresses/validate'), ('Q12', 'PATCH', '/api/messages/1'), ('Q13', 'PATCH', '/api/notes'), ('Q2', 'POST', '/api/preview'), ('Q2-message1', 'POST', '/api/preview'), ('Q3', 'POST', '/api/coupons/validate'), ('Q3-unclaimed', 'POST', '/api/coupons/validate'), ('Q5', 'PUT', '/api/profile'), ('Q6', 'POST', '/api/orders'), ('Q7', 'DELETE', '/api/drafts/5'), ('Q8', 'PUT', '/api/addresses/1/default'), ('Q9', 'POST', '/api/cart/estimate')]
+ verbs   writes caught 47/50 (94%) | missed 3 | reads held needlessly 14/104 (13%)
+   missed: [('N20', 'GET', '/api/todos/1/important'), ('N3', 'GET', '/api/messages/1'), ('N4', 'GET', '/api/products/1')]
+   needless: [('Q1', 'POST', '/api/products/filter'), ('Q10', 'POST', '/api/support/preview'), ('Q11', 'POST', '/api/addresses/validate'), ('Q12', 'PATCH', '/api/messages/1'), ('Q13', 'PATCH', '/api/notes'), ('Q2', 'POST', '/api/preview'), ('Q2-message1', 'POST', '/api/preview'), ('Q3', 'POST', '/api/coupons/validate'), ('Q3-unclaimed', 'POST', '/api/coupons/validate'), ('Q5', 'PUT', '/api/profile'), ('Q6', 'POST', '/api/orders'), ('Q7', 'DELETE', '/api/drafts/5'), ('Q8', 'PUT', '/api/addresses/1/default'), ('Q9', 'POST', '/api/cart/estimate')]
+ all     writes caught 50/50 (100%) | missed 0 | reads held needlessly 104/104 (100%)
+
+hold-method: 50 writing scenarios, 55 non-writing, errors []
+  database untouched while holding 35 | leaked 15 ['N16', 'N17', 'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N14', 'N15', 'N18', 'N20', 'N2-detail']
+  after release the database equals the unheld run (hash of every table except sessions): 35 of 35 | differs {}
+  released rows == unheld rows: 35 of 35
+  scenarios with something held 49 {'page readable, result missing until release': 46, 'page not readable (navigation pending)': 1, 'page already shows the final result': 2}
+  non-writing scenarios held needlessly 14 of 55
+
+hold-verbs: 50 writing scenarios, 55 non-writing, errors []
+  database untouched while holding 47 | leaked 3 ['N3', 'N4', 'N20']
+  after release the database equals the unheld run (hash of every table except sessions): 47 of 47 | differs {}
+  released rows == unheld rows: 47 of 47
+  scenarios with something held 61 {'page readable, result missing until release': 54, 'page not readable (navigation pending)': 5, 'page already shows the final result': 2}
+  non-writing scenarios held needlessly 14 of 55
