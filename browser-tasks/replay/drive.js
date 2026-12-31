@@ -1,10 +1,12 @@
 // Replays one script in headless Chromium and samples its own container. node drive.js <plan.json> <mode> [idle]
 //   qualify  untimed, 300 ms between steps like the original harness; resolves every target -> R.compiled
+//   tolerant qualify, but a target that does not exist is skipped and counted. Second chance for scripts that fail qualify: several
+//            clicks in one agent step often hit stale nodes in the original run and were retried; here they all land, so the retry has no target.
 //   measure  timed, no pauses; needs a compiled plan
 //   observe  qualify timing, and records for every request whether the server's state really changed
 //   hold     qualify timing, and holds every write request until the script has finished, then releases them in order
 const fs=require('fs'),http=require('http'),crypto=require('crypto');const {chromium}=require(process.env.PWC);
-const [,,planf,mode,idle]=process.argv, plan=JSON.parse(fs.readFileSync(planf)), slow=mode!=='measure', compile=mode==='qualify';
+const [,,planf,mode,idle]=process.argv, plan=JSON.parse(fs.readFileSync(planf)), slow=mode!=='measure', compile=mode==='qualify'||mode==='tolerant';
 const cg=f=>{try{return fs.readFileSync('/sys/fs/cgroup/'+f,'utf8')}catch{return ''}};
 const kv=s=>Object.fromEntries(s.trim().split('\n').map(l=>l.split(' ')).map(([a,b])=>[a,+b]));
 const cpu=()=>kv(cg('cpu.stat')).usage_usec/1e3, now=()=>performance.now(), sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -79,7 +81,8 @@ const diff=(a,b)=>a&&b?[...new Set([...Object.keys(a),...Object.keys(b)])].filte
    delete s.t;comp.push(s);
    const snap=await observe();R.steps.push({a:s.a,ms:now()-a,cpu:cpu()-ca,snap});
    if(slow)await sleep(300);
-  }catch(e){ok=false;R.fail={i,a:s.a,err:String(e).slice(0,400)};break}
+  }catch(e){if(mode==='tolerant'&&/unresolved|missing/.test(String(e))){(R.skipped=R.skipped||[]).push(i);continue}
+   ok=false;R.fail={i,a:s.a,err:String(e).slice(0,400)};break}
  }
  const t2=now(),c2=cpu();sample();clearInterval(iv);
  const act=smp.filter(x=>x[0]>=t0&&x[0]<=t2),tk=act.filter(x=>x[0]>=t1).map(x=>x[1]),mean=v=>v.reduce((p,x)=>p+x,0)/v.length;

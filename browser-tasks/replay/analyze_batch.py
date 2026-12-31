@@ -1,4 +1,4 @@
-# Summary of out/qualify.jsonl, out/observe.jsonl and out/hold.jsonl (whichever exist)
+# Summary of out/qualify.jsonl, out/tolerant.jsonl, out/observe.jsonl and out/hold.jsonl (whichever exist)
 import json,os,re,collections as C,statistics as S
 os.chdir(os.path.dirname(os.path.abspath(__file__))); L=lambda n:[json.loads(l) for l in open(f'out/{n}.jsonl')] if os.path.exists(f'out/{n}.jsonl') else []
 man={(t['model'],t['environment'],t['task_id']):t for t in json.load(open('hist/manifest.json'))}
@@ -17,6 +17,11 @@ if Q:
         if r.get('fail'): return 'stopped: '+re.split(r'[ {]',r['fail']['err'].replace('Error: ','',1))[0]+' '+r['fail']['a']
         return 'ran to the end, wrong final state'
     print('failures',C.Counter((r['key'].split('__')[0],why(r)) for r in Q if not ok(r)).most_common(20))
+Z=L('tolerant')
+if Z:
+    P=[r for r in Z if ok(r)]; print(f'\ntolerant (second chance): {pc(len(P),len(Z))} pass; skipped actions per passing script: median',S.median(len(r.get('skipped',[])) for r in P),'max',max(len(r.get('skipped',[])) for r in P),'| share of the script skipped: median %.0f%% max %.0f%%'%(100*S.median(len(r.get('skipped',[]))/r['of'] for r in P),100*max(len(r.get('skipped',[]))/r['of'] for r in P)))
+    a={r['key'] for r in Q if ok(r)}|{r['key'] for r in P}; print('both passes: trajectories',pc(len(a),len(Q)),'| tasks',pc(len({k.split('__',1)[1] for k in a}),len({r['key'].split('__',1)[1] for r in Q})),'|',dict(C.Counter(k.split('__')[0] for k in a)))
+    print('still failing',C.Counter((r['key'].split('__')[0],why(r)) for r in Z if not ok(r)).most_common(20))
 O=L('observe')
 if O:
     G=[r for r in O if r.get('ok') and r.get('verified')]; print(f'\nobserve: {len(O)} runs, {len(G)} ok+verified'); M=C.Counter()
