@@ -16,7 +16,7 @@ Needs Docker with cgroup v2, git, Python 3 and about 1.5 GB of disk. No Python p
 The images exist for amd64 and arm64; only arm64 has been tried.
 
 ```sh
-git clone -b browser-agent-tasks https://github.com/aeilot/picobox-research.git
+git clone https://github.com/aeilot/picobox-research.git
 cd picobox-research/browser-tasks/pilot
 ./setup.sh                      # apps at a pinned commit, plus two images
 python3 qualify.py              # ~2 min; expect about 27 of 31, writes out/compiled.json
