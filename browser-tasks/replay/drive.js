@@ -3,6 +3,7 @@
 //   tolerant qualify, but a target that does not exist is skipped and counted. Second chance for scripts that fail qualify: several
 //            clicks in one agent step often hit stale nodes in the original run and were retried; here they all land, so the retry has no target.
 //   measure  timed, no pauses; needs a compiled plan
+//   profile  300 ms between steps; calls the sampler (PROF=cpu|mem|dirty) or records a Chromium trace (PROF=trace) at every phase boundary, see ../profile
 //   observe  qualify timing, and records for every request whether the server's state really changed
 //   hold     qualify timing, and holds every write request until the script has finished, then releases them in order
 const fs=require('fs'),http=require('http'),crypto=require('crypto');const {chromium}=require(process.env.PWC);
@@ -21,12 +22,18 @@ const css=t=>{const a=t.attrs||{};let s=t.tag,n=0;for(const k of Object.keys(a))
 // What is under a pixel: compared between qualification and the timed run. Digits are dropped (clocks, counters).
 const under=([x,y])=>{const e=document.elementFromPoint(x,y);if(!e)return '';const d=[...e.attributes].filter(a=>a.name==='id'||a.name.startsWith('data-')).map(a=>a.name+'='+a.value).join(' ');return (e.tagName+' '+d+' '+(e.childElementCount?'':e.textContent.trim().slice(0,60))).replace(/\d+/g,'#')};
 const state=()=>new Promise((ok,no)=>http.get(BASE+'/api/state',r=>{let b='';r.on('data',d=>b+=d).on('end',()=>ok(r.statusCode===200?JSON.parse(b):null))}).on('error',no));
+// Phase boundaries for ../profile. The sampler runs in another container on another CPU and shares this one's PID and network namespaces.
+const PROF=mode==='profile'?process.env.PROF:null,marks=[],agent=new http.Agent({keepAlive:true}),us=()=>Number(process.hrtime.bigint()/1000n);
+const mark=PROF?async l=>{const m={l,t0:us()};if(PROF!=='trace')await new Promise((ok,no)=>http.get({host:'127.0.0.1',port:9999,agent,path:`/${PROF}?l=${encodeURIComponent(l)}`},r=>r.resume().on('end',ok)).on('error',no));
+  m.t1=us();m.cg=cpu();if(PROF!=='cpu')m.mem=kv(cg('memory.stat'));marks.push(m)}:async()=>{};
 const hash=s=>crypto.createHash('sha1').update(JSON.stringify(s)).digest('hex');
 const diff=(a,b)=>a&&b?[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])):['*'];
 (async()=>{
- const R={mode,steps:[],how:{}};sample();const iv=setInterval(sample,50);
+ const R={mode,steps:[],how:{}};sample();const iv=PROF?0:setInterval(sample,50);
+ if(PROF&&PROF!=='trace')for(let i=0;;i++)try{await mark('begin');break}catch(e){if(i>200)throw e;await sleep(50)}else await mark('begin');
  const t0=now(),c0=cpu();
  const b=await chromium.launch({headless:true,channel:'chromium',args:['--no-sandbox']});
+ await mark('launch:process');
  const ctx=await b.newContext({viewport:{width:1920,height:1080},serviceWorkers:'block'}),page=await ctx.newPage();
  page.setDefaultTimeout(4000);page.on('dialog',d=>d.accept().catch(()=>{}));
  // The apps show dates relative to today, so the page's clock starts at the moment the trajectory was recorded. Timers are untouched.
@@ -42,10 +49,11 @@ const diff=(a,b)=>a&&b?[...new Set([...Object.keys(a),...Object.keys(b)])].filte
      const s=await state();const done=ctx.waitForEvent('requestfinished',{predicate:x=>x===q,timeout:5000}).catch(()=>{e.unfinished=true});
      await route.continue();await done;const n=await state();e.changed=diff(s||{},n||{});if(s===null&&n===null)e.changed=[]}).catch(x=>{e.err=String(x).slice(0,200)});
    return lock});
- await page.goto(BASE+'/',{waitUntil:'load'});
+ if(PROF==='trace'){await b.startTracing(page,{path:'/out/trace.json',categories:['toplevel','devtools.timeline','disabled-by-default-devtools.timeline','v8','v8.execute','disabled-by-default-v8.gc','disabled-by-default-v8.compile','cc','viz','gpu','blink','loading','accessibility']});await mark('launch:context')}
+ await page.goto(BASE+'/',{waitUntil:'load'});await mark('launch:load');
  const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0)))));
- const observe=async()=>{await settle();return (await page.locator('body').ariaSnapshot()).length};
- await observe();if(slow){await sleep(700);await lock}
+ const observe=async()=>{await settle();await mark(step+':settle');return (await page.locator('body').ariaSnapshot()).length};
+ await observe();await mark('launch:snapshot');if(slow){await sleep(700);await lock}await mark('launch:rest');
  const seed=mode==='hold'?hash(await state()):null;phase='task';
  const t1=now(),c1=cpu(),comp=[];let ok=true;
  const resolve=async s=>{ // XPath checked against the recorded attributes; then the attributes alone
@@ -78,17 +86,20 @@ const diff=(a,b)=>a&&b?[...new Set([...Object.keys(a),...Object.keys(b)])].filte
    else if(s.a==='nav')await page.goto(s.url===null?'about:blank':BASE+s.url,{waitUntil:'load'});
    else if(s.a==='back')await page.goBack();
    else if(s.a!=='read')throw Error('missing '+s.of);
-   delete s.t;comp.push(s);
-   const snap=await observe();R.steps.push({a:s.a,ms:now()-a,cpu:cpu()-ca,snap});
-   if(slow)await sleep(300);
+   delete s.t;comp.push(s);await mark(i+':act:'+s.a);
+   const snap=await observe();await mark(i+':snapshot');R.steps.push({a:s.a,ms:now()-a,cpu:cpu()-ca,snap});
+   if(slow)await sleep(300);await mark(i+':pause');
   }catch(e){if(mode==='tolerant'&&/unresolved|missing/.test(String(e))){(R.skipped=R.skipped||[]).push(i);continue}
    ok=false;R.fail={i,a:s.a,err:String(e).slice(0,400)};break}
  }
  const t2=now(),c2=cpu();sample();clearInterval(iv);
+ if(PROF==='trace')await b.stopTracing();
+ if(PROF&&idle==='idle')for(const s of [1,2,5,10,30]){await sleep(1e3*(s-(R.idled||0)));R.idled=s;await mark('idle:'+s)}
+ if(PROF)R.marks=marks;
  const act=smp.filter(x=>x[0]>=t0&&x[0]<=t2),tk=act.filter(x=>x[0]>=t1).map(x=>x[1]),mean=v=>v.reduce((p,x)=>p+x,0)/v.length;
  Object.assign(R,{ok,n:R.steps.length,of:plan.length,launch_ms:t1-t0,task_ms:t2-t1,launch_cpu:c1-c0,task_cpu:c2-c1,node_cpu:(process.cpuUsage().user+process.cpuUsage().system)/1e3,
   mem_peak:Math.max(...act.map(x=>x[1])),mem_mean:mean(act.map(x=>x[1])),mem_task_mean:mean(tk),mem_task_min:Math.min(...tk),pids:Math.max(...act.map(x=>x[3])),nproc:require('os').availableParallelism()});
- if(idle==='idle'){await sleep(2000);sample();const ce=cpu();R.idle_mem=smp.at(-1)[1];R.idle_cpu_ms_per_s=(ce-c2)/2}
+ if(idle==='idle'&&!PROF){await sleep(2000);sample();const ce=cpu();R.idle_mem=smp.at(-1)[1];R.idle_cpu_ms_per_s=(ce-c2)/2}
  else await sleep(500);   // untimed: lets a debounced save reach the server before the browser closes
  if(mode==='observe'){await lock;R.log=log}
  if(mode==='hold'){
@@ -97,5 +108,6 @@ const diff=(a,b)=>a&&b?[...new Set([...Object.keys(a),...Object.keys(b)])].filte
    for(const [route,e] of held.slice(0,n)){const q=route.request(),d=ctx.waitForEvent('requestfinished',{predicate:x=>x===q,timeout:5000}).catch(()=>{e.unfinished=true});try{await route.continue()}catch(x){e.err=String(x).slice(0,200)}await d}
    R.held=n;R.late=held.length-n;R.log=log}
  if(compile)R.compiled=comp;
- console.log('@@'+JSON.stringify(R));await b.close();process.exit(0)
+ console.log('@@'+JSON.stringify(R));if(PROF)await sleep(20000);   // ../profile/collect.py reads the sampler, then removes the container
+ await b.close();process.exit(0)
 })().catch(e=>{console.log('@@'+JSON.stringify({mode,ok:false,fatal:String(e).slice(0,500)}));process.exit(1)});
