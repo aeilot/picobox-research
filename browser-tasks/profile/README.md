@@ -19,13 +19,14 @@ A step has four phases: the **action**, **settle** (two animation frames), the a
 - Threads that only draw (the GPU process's compositor thread and the page's compositor thread) use about 30 % of the browser's CPU. Traces put all drawing work, including paint and raster, at 48 %; tracing inflates the pause phase, so read this as a third to a half.
 - The page's own scripts are about 9 % and style plus layout about 5 % (from traces).
 - By app: 31 to 94 ms per step. Idle: 2 to 10 ms per second.
-- Launch costs about 780 ms of CPU, a quarter of it for pre-started spare renderers.
+- Launch costs about 780 ms of CPU, a quarter of it for the other renderers (see below).
 
 ## Memory after the last step (MiB, private + shared)
 
-Page renderer 48, spare renderers 43, browser process 42, GPU process 31, network 19, zygotes 14, storage 5: **browser 202**. The Node driver adds 95.
+Page renderer 48, other renderers 43, browser process 42, GPU process 31, network 19, zygotes 14, storage 5: **browser 202**. The Node driver adds 95.
 Program code (another 207 MiB for the browser) is file-backed and shared between sessions.
 
+- **The "other renderers" are not mainly spares.** One is a pre-started spare; the larger one is Chrome's own address-bar popup (`chrome://omnibox-popup.top-chrome`). Full Chrome loads its browser UI even in headless mode. `summary.txt` labels both "renderer (spare)". The headless shell of the same Chromium build has neither.
 - The "300 MB peak" in [`../replay/`](../replay) includes the driver, which is about a third of it.
 - Memory grows by about 2.6 MiB per step. After 30 s idle it falls from 194 to 160 MiB (measured with huge pages off).
 
@@ -55,3 +56,8 @@ gcc -static -O1 -o out/nothp nothp.c
 ./all.sh               # then all 981 tasks, about 5 h more; resumes
 python3 analyze.py     # or: python3 analyze.py runs-all
 ```
+
+`../run-day.sh` runs everything that is still open, in about 13 h: ten Chromium variants on the 39 tasks (`collect.py variants`, `analyze_variants.py`), all 1,995 scripts under five of them, and the 981-task profile with full Chromium and with the headless shell. The variants are defined in `../replay/drive.js`:
+
+- `nospare` no spare renderer; `fewproc` GPU and network inside the browser process; `single` everything in one process (crashes with full Chromium, so headless shell only).
+- `nodraw` makes the root element fully transparent. Chromium then skips raster and drawing but keeps layout, hit testing, animation frames, animation events and IntersectionObserver.

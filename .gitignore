@@ -18,3 +18,4 @@ browser-tasks/intercept/out/
 browser-tasks/replay/apps/
 browser-tasks/replay/sysfonts/
 browser-tasks/profile/out/
+browser-tasks/replay/headless-shell/

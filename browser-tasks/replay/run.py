@@ -16,7 +16,7 @@ def server(name,env,cpus=None,mem='512m'):
     raise RuntimeError('server did not start')
 def browser(name,net,plan,mode,cpus=None,idle=False,t=180):
     r=sh('docker','run','--rm','--name',name,'--network',net,*(['--cpuset-cpus',cpus] if cpus else []),'--memory','4g','--shm-size','256m','--init','-v',f'{W}:/w:ro','-v',f'{W}/sysfonts:/sysfonts:ro','-e','FONTCONFIG_FILE=/sysfonts/fonts.conf',
-         '-e',f'RUN_AT={RUN_AT[os.path.basename(plan)[:-5]]}','-e','PWC=/app/node_modules/playwright-core','--entrypoint','node',IMG,'/w/drive.js','/w/'+plan,mode,'idle' if idle else '-',t=t)
+         '-e',f'RUN_AT={RUN_AT[os.path.basename(plan)[:-5]]}','-e','VARIANT='+os.environ.get('VARIANT','base'),'-e','PWC=/app/node_modules/playwright-core','--entrypoint','node',IMG,'/w/drive.js','/w/'+plan,mode,'idle' if idle else '-',t=t)
     l=[x for x in r.stdout.splitlines() if x.startswith('@@')]
     return json.loads(l[-1][2:]) if l else dict(ok=False,fatal=(r.stderr or r.stdout)[-300:])
 def verify(name,task):

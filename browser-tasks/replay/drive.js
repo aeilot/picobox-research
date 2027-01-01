@@ -12,7 +12,17 @@ const cg=f=>{try{return fs.readFileSync('/sys/fs/cgroup/'+f,'utf8')}catch{return
 const kv=s=>Object.fromEntries(s.trim().split('\n').map(l=>l.split(' ')).map(([a,b])=>[a,+b]));
 const cpu=()=>kv(cg('cpu.stat')).usage_usec/1e3, now=()=>performance.now(), sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const smp=[];const sample=()=>{const m=kv(cg('memory.stat'));smp.push([now(),(m.anon+m.shmem)/1048576,cpu(),+cg('pids.current')])};
-const BASE='http://app:8000';
+const BASE=process.env.BASE||'http://app:8000';
+// Chromium variants for ../profile/variants. Playwright sets --disable-features and --enable-features itself and the last one wins, so its lists are kept.
+const SPARE='SpareRendererForSitePerProcess',FEW={off:[SPARE],on:['NetworkServiceInProcess2'],args:['--in-process-gpu','--no-zygote','--renderer-process-limit=1','--disable-site-isolation-trials']};
+// hide: the root element is fully transparent, so Chromium still does layout, hit testing and animation frames but skips raster and drawing.
+const VARIANTS={base:{},nospare:{off:[SPARE]},fewproc:FEW,nodraw:{hide:true},shell:{shell:true},'shell-nodraw':{shell:true,hide:true},'shell-few':{...FEW,shell:true},'shell-few-nodraw':{...FEW,shell:true,hide:true},
+  'shell-single':{off:[SPARE],args:['--single-process','--no-zygote'],shell:true},'shell-single-nodraw':{off:[SPARE],args:['--single-process','--no-zygote'],shell:true,hide:true}};
+const VAR=VARIANTS[process.env.VARIANT||'base'];if(!VAR)throw Error('unknown VARIANT');
+const launchOptions=()=>{const o={headless:true,channel:'chromium',args:['--no-sandbox',...(VAR.args||[])]};const bin=VAR.shell?process.env.SHELL_BIN||'/w/headless-shell/chrome-headless-shell-linux64/chrome-headless-shell':process.env.CHROME_BIN;if(bin)o.executablePath=bin;
+  if(VAR.off||VAR.on){const src=fs.readFileSync(process.env.PWC+'/lib/coreBundle.js','utf8'),m=/disabledFeatures = \[([\s\S]*?)\]/.exec(src),off=[...m[1].replace(/\/\/.*/g,'').matchAll(/"(\w+)"/g)].map(x=>x[1]);if(off.length<5)throw Error('cannot read the default feature list');
+    o.ignoreDefaultArgs=['--disable-features='+off.join(','),'--enable-features=CDPScreenshotNewSurface'];o.args.push('--disable-features='+[...off,...(VAR.off||[])].join(','),'--enable-features='+['CDPScreenshotNewSurface',...(VAR.on||[])].join(','))}
+  return o};
 // Recorded XPath plus the recorded id/data-* attributes, so Playwright waits for the recorded element instead of
 // acting on whatever is there before a debounced list re-renders. SVG nodes need name(): they are not in the HTML namespace.
 const xq=v=>!v.includes('"')?`"${v}"`:!v.includes("'")?`'${v}'`:null;
@@ -32,9 +42,10 @@ const diff=(a,b)=>a&&b?[...new Set([...Object.keys(a),...Object.keys(b)])].filte
  const R={mode,steps:[],how:{}};sample();const iv=PROF?0:setInterval(sample,50);
  if(PROF&&PROF!=='trace')for(let i=0;;i++)try{await mark('begin');break}catch(e){if(i>200)throw e;await sleep(50)}else await mark('begin');
  const t0=now(),c0=cpu();
- const b=await chromium.launch({headless:true,channel:'chromium',args:['--no-sandbox']});
+ const b=await chromium.launch(launchOptions());
  await mark('launch:process');
  const ctx=await b.newContext({viewport:{width:1920,height:1080},serviceWorkers:'block'}),page=await ctx.newPage();
+ if(VAR.hide)await ctx.addInitScript(()=>{const c=new CSSStyleSheet();c.replaceSync('html{opacity:0!important}');document.adoptedStyleSheets=[...document.adoptedStyleSheets,c]});
  page.setDefaultTimeout(4000);page.on('dialog',d=>d.accept().catch(()=>{}));
  // The apps show dates relative to today, so the page's clock starts at the moment the trajectory was recorded. Timers are untouched.
  if(process.env.RUN_AT)await ctx.addInitScript(off=>{const D=Date,now=()=>D.now()+off;globalThis.Date=new Proxy(D,{construct:(t,a,n)=>Reflect.construct(t,a.length?a:[now()],n),apply:()=>new D(now()).toString(),get:(t,k)=>k==='now'?now:Reflect.get(t,k)})},+process.env.RUN_AT-Date.now());
