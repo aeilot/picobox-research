@@ -81,7 +81,7 @@ def draw():
         if not dk: warn.append('Docker is off')
         if gb<5: warn.append(f'only {gb:.0f} GB disk left')
     L.append(''); L.append(f"last result {dur(age)} ago | invalid so far {bad} (tried again once) | load {os.getloadavg()[0]:.1f} | CPU {temp()} | disk {gb:.0f} GB free | governor {'/'.join(sorted(gov))}"); L+=[c('1;31','! '+w) for w in warn]
-    T,left=table(400 if ONCE else 40); L.append('')
+    T,left=table(10**6 if ONCE else 250); L.append('')
     if T and VAR:
         ns=', '.join(f'{k} {T[k][0]}' for k in('cpu','mem','written') if k in T); L.append(c('1','Variants so far')+f'  browser only, without Node; mean over the tasks every variant has finished ({ns} of 39)'+(f'; reading {left} more files' if left else '')); L.append(f"   {'':22s}{'CPU ms/step':>18s}{'memory MiB':>18s}{'written MiB/step':>20s}{'scripts that pass':>22s}")
         for v in VAR:
